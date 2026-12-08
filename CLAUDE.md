@@ -56,6 +56,8 @@ npm install && npm run dev
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
 - `GET /api/restocking/recommendations?budget=` - Forecast items to restock within a budget (increasing demand first)
 - `POST /api/restocking/orders` - Submit a restocking order (prices and lead time come from the server); `GET /api/restocking/orders` lists them (in memory, newest first)
+- `POST /api/purchase-orders` - Create a PO for a backlog item (one per item); `GET /api/purchase-orders/{backlog_item_id}` fetches it. `/api/backlog` items expose `has_purchase_order` and `purchase_order_id`
+- `GET/POST /api/tasks`, `PATCH /api/tasks/{id}` (toggle), `DELETE /api/tasks/{id}` - In-memory tasks used by the header Tasks modal
 
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.
