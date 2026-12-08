@@ -1,5 +1,5 @@
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'sidebar-collapsed': isCollapsed }">
     <aside id="main-sidebar" class="sidebar" :class="{ open: sidebarOpen }" aria-label="Main navigation">
       <div class="sidebar-brand">
         <span class="brand-mark" aria-hidden="true">
@@ -18,15 +18,29 @@
           :to="item.to"
           class="nav-item"
           :class="{ active: isActive(item.to) }"
+          :aria-label="item.label"
+          :data-label="item.label"
           @click="sidebarOpen = false"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" v-html="item.icon"></svg>
-          <span>{{ item.label }}</span>
+          <span class="nav-label">{{ item.label }}</span>
         </router-link>
       </nav>
 
+      <button
+        class="sidebar-toggle"
+        type="button"
+        :aria-label="toggleLabel"
+        :aria-expanded="!isCollapsed"
+        aria-controls="main-sidebar"
+        @click="toggleCollapsed"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+
       <div class="sidebar-footer">
         <ProfileMenu
+          :collapsed="isCollapsed"
           @show-profile-details="showProfileDetails = true"
           @show-tasks="showTasks = true"
         />
@@ -74,7 +88,7 @@
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
@@ -99,6 +113,50 @@ export default {
     const { t } = useI18n()
     const route = useRoute()
     const sidebarOpen = ref(false)
+
+    // Collapsible sidebar. Saved choice wins; otherwise collapse below 1200px.
+    // Below 901px the off-canvas drawer is always full width (collapsed state ignored).
+    const STORAGE_KEY = 'sidebar-collapsed'
+    const DRAWER_MAX_WIDTH = 900
+    const AUTO_COLLAPSE_BELOW = 1200
+
+    const readSaved = () => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY)
+        if (saved === 'true') return true
+        if (saved === 'false') return false
+      } catch (err) {
+        // storage unavailable: fall back to the viewport default
+      }
+      return null
+    }
+
+    const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : AUTO_COLLAPSE_BELOW)
+    const savedPreference = ref(typeof window !== 'undefined' ? readSaved() : null)
+
+    const isDrawer = computed(() => viewportWidth.value <= DRAWER_MAX_WIDTH)
+    const isCollapsed = computed(() => {
+      if (isDrawer.value) return false
+      if (savedPreference.value !== null) return savedPreference.value
+      return viewportWidth.value < AUTO_COLLAPSE_BELOW
+    })
+    const toggleLabel = computed(() =>
+      isCollapsed.value ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+    )
+
+    const toggleCollapsed = () => {
+      const next = !isCollapsed.value
+      savedPreference.value = next
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(next))
+      } catch (err) {
+        // ignore: the choice still applies for this session
+      }
+    }
+
+    const onResize = () => { viewportWidth.value = window.innerWidth }
+    onMounted(() => window.addEventListener('resize', onResize))
+    onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
     // Static, developer-written SVG path markup (24x24 outline icons)
     const navItems = computed(() => [
@@ -189,6 +247,9 @@ export default {
     return {
       t,
       sidebarOpen,
+      isCollapsed,
+      toggleLabel,
+      toggleCollapsed,
       navItems,
       isActive,
       showProfileDetails,
@@ -215,10 +276,19 @@ export default {
   min-height: 100vh;
 }
 
+.app-shell {
+  --sidebar-current-width: var(--sidebar-width);
+}
+
+.app-shell.sidebar-collapsed {
+  --sidebar-current-width: var(--sidebar-width-collapsed);
+}
+
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  width: var(--sidebar-width);
+  width: var(--sidebar-current-width);
+  transition: width var(--transition);
   display: flex;
   flex-direction: column;
   background: var(--sidebar-bg);
@@ -316,13 +386,94 @@ export default {
   padding-top: var(--space-4);
 }
 
+.sidebar-toggle {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  margin-bottom: var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--sidebar-text);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.sidebar-toggle:hover {
+  background: var(--sidebar-item-hover);
+  color: var(--sidebar-text-active);
+}
+
+.sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--transition);
+}
+
+/* ---------- Collapsed (icons-only) rail ---------- */
+.sidebar-collapsed .sidebar-toggle { align-self: center; }
+.sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+
+.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-collapsed .brand-text,
+.sidebar-collapsed .nav-label {
+  display: none;
+}
+
+/* Allow the tooltips to escape the rail */
+.sidebar-collapsed .sidebar-nav { overflow: visible; }
+
+.sidebar-collapsed .nav-item {
+  position: relative;
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-collapsed .nav-item::after {
+  content: attr(data-label);
+  position: absolute;
+  left: calc(100% + var(--space-4));
+  top: 50%;
+  transform: translateY(-50%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--sidebar-item-hover);
+  color: var(--sidebar-text-active);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 300;
+}
+
+.sidebar-collapsed .nav-item:hover::after,
+.sidebar-collapsed .nav-item:focus-visible::after {
+  opacity: 1;
+}
+
 .content-column {
   flex: 1;
   min-width: 0;
-  margin-left: var(--sidebar-width);
+  margin-left: var(--sidebar-current-width);
+  transition: margin-left var(--transition);
   display: flex;
   flex-direction: column;
 }
+
 
 .topbar {
   position: sticky;
@@ -393,6 +544,7 @@ export default {
 
   .sidebar.open { transform: none; }
   .content-column { margin-left: 0; }
+  .sidebar-toggle { display: none; }
   .menu-button { display: inline-flex; }
 
   .scrim {
@@ -401,6 +553,14 @@ export default {
     inset: 0;
     background: rgba(15, 23, 42, 0.5);
     z-index: 150;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .content-column,
+  .sidebar-toggle svg {
+    transition: none;
   }
 }
 

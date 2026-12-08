@@ -48,6 +48,7 @@
 
   /* Sidebar (dark variant; switch to light by swapping these) */
   --sidebar-width: 256px;
+  --sidebar-width-collapsed: 72px;
   --sidebar-bg: #0f172a;
   --sidebar-border: #1e293b;
   --sidebar-text: #94a3b8;

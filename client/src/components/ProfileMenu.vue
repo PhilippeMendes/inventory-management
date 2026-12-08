@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" :class="{ collapsed }">
     <button
       class="profile-button"
       @click="toggleDropdown"
@@ -8,8 +8,9 @@
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
       </div>
-      <span class="profile-name">{{ currentUser.name }}</span>
+      <span v-if="!collapsed" class="profile-name">{{ currentUser.name }}</span>
       <svg
+        v-if="!collapsed"
         class="chevron"
         :class="{ 'chevron-open': isDropdownOpen }"
         width="16"
@@ -78,6 +79,10 @@ import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
+defineProps({
+  collapsed: { type: Boolean, default: false }
+})
+
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
 
@@ -134,6 +139,20 @@ const handleLogout = () => {
   cursor: pointer;
   transition: background var(--transition), border-color var(--transition);
   font-family: inherit;
+}
+
+/* Collapsed rail: avatar only, dropdown opens to the right of the rail */
+.profile-menu.collapsed .profile-button {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.profile-menu.collapsed .dropdown-menu {
+  bottom: 0;
+  left: calc(100% + var(--space-5));
+  right: auto;
+  width: max-content;
 }
 
 .profile-button:hover {
