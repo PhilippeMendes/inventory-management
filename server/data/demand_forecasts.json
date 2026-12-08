@@ -6,7 +6,11 @@
     "current_demand": 300,
     "forecasted_demand": 450,
     "trend": "increasing",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 180,
+    "unit_cost": 42.5,
+    "lead_time_days": 14,
+    "supplier": "Apex Components"
   },
   {
     "id": "2",
@@ -15,7 +19,11 @@
     "current_demand": 150,
     "forecasted_demand": 152,
     "trend": "stable",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 140,
+    "unit_cost": 28.0,
+    "lead_time_days": 10,
+    "supplier": "Northwind Bearings"
   },
   {
     "id": "3",
@@ -24,7 +32,11 @@
     "current_demand": 500,
     "forecasted_demand": 600,
     "trend": "increasing",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 220,
+    "unit_cost": 6.75,
+    "lead_time_days": 7,
+    "supplier": "SealTech Supply"
   },
   {
     "id": "4",
@@ -33,7 +45,11 @@
     "current_demand": 50,
     "forecasted_demand": 35,
     "trend": "decreasing",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 60,
+    "unit_cost": 310.0,
+    "lead_time_days": 21,
+    "supplier": "Meridian Motors"
   },
   {
     "id": "5",
@@ -42,7 +58,11 @@
     "current_demand": 800,
     "forecasted_demand": 950,
     "trend": "increasing",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 400,
+    "unit_cost": 11.2,
+    "lead_time_days": 5,
+    "supplier": "ClearFlow Filters"
   },
   {
     "id": "6",
@@ -51,7 +71,11 @@
     "current_demand": 120,
     "forecasted_demand": 121,
     "trend": "stable",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 60,
+    "unit_cost": 64.0,
+    "lead_time_days": 12,
+    "supplier": "Northwind Bearings"
   },
   {
     "id": "7",
@@ -60,7 +84,11 @@
     "current_demand": 250,
     "forecasted_demand": 252,
     "trend": "stable",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 420,
+    "unit_cost": 18.99,
+    "lead_time_days": 8,
+    "supplier": "Apex Components"
   },
   {
     "id": "8",
@@ -69,7 +97,11 @@
     "current_demand": 180,
     "forecasted_demand": 182,
     "trend": "stable",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 90,
+    "unit_cost": 33.5,
+    "lead_time_days": 9,
+    "supplier": "Sensora Electronics"
   },
   {
     "id": "9",
@@ -78,6 +110,10 @@
     "current_demand": 95,
     "forecasted_demand": 96,
     "trend": "stable",
-    "period": "Next 30 days"
+    "period": "Next 30 days",
+    "current_stock": 30,
+    "unit_cost": 118.0,
+    "lead_time_days": 18,
+    "supplier": "Sensora Electronics"
   }
 ]
